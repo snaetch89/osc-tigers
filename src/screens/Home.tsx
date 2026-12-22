@@ -1,4 +1,4 @@
-import { byNumber, isTaken, pointsOf, rateOf, recordOf, recordText, resultOf, sortGames, STATS, sumStats, today } from '../model'
+import { byNumber, isCounted, nextEvent, pointsOf, rateOf, recordOf, recordText, resultOf, sortGames, STATS, sumStats } from '../model'
 import type { Player, StatKey } from '../model'
 import { useStore } from '../store'
 import { DateBlock, Icon, Num, pct, time } from '../ui'
@@ -7,10 +7,10 @@ export function Home() {
   const { season, events, roster, canEdit, archived } = useStore()
   const games = events.flatMap((e) => e.games)
   const record = recordOf(games)
-  const next = events.find((e) => e.event_date >= today() && !isTaken(e))
+  const next = nextEvent(events)
   const lastDay = events.filter((e) => e.type === 'gameday' && e.games.some((g) => g.our_score !== null)).at(-1)
   const stats = sumStats(games)
-  const practices = events.filter((e) => e.type === 'practice' && isTaken(e)).length
+  const practices = events.filter((e) => e.type === 'practice' && isCounted(e)).length
 
   const best = (value: (p: Player) => number) => {
     const ranked = roster.map((p) => ({ p, v: value(p) })).filter((x) => x.v > 0).sort((a, b) => b.v - a.v || byNumber(a.p, b.p))

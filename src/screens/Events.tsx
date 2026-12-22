@@ -1,6 +1,6 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { db, must, mustChange } from '../db'
-import { isTaken, recordOf, recordText, today } from '../model'
+import { isTaken, linkIn, PRACTICE_LOCATIONS, PRACTICE_START, practiceTitle, recordOf, recordText, today } from '../model'
 import type { TeamEvent } from '../model'
 import { useStore } from '../store'
 import { DateBlock, Empty, Field, FormSheet, go, Icon, Segments, time } from '../ui'
@@ -63,20 +63,44 @@ function EventList({ title, events }: { title: string; events: TeamEvent[] }) {
   )
 }
 
+const NEW = '__new__'
+
 export function EventForm({ event, onClose }: { event?: TeamEvent; onClose: () => void }) {
-  const { season, save } = useStore()
+  const { season, events, save } = useStore()
   const [type, setType] = useState<TeamEvent['type']>(event?.type ?? 'practice')
-  const [title, setTitle] = useState(event?.title ?? '')
   const [date, setDate] = useState(event?.event_date ?? today())
-  const [start, setStart] = useState(time(event?.start_time ?? null))
-  const [location, setLocation] = useState(event?.location ?? '')
-  const fallback = type === 'gameday' ? 'Game day' : 'Practice'
+  const practice = type === 'practice'
+  // Null: not touched, so the standard for this type and date applies.
+  const [ownTitle, setTitle] = useState(event && event.title !== practiceTitle(event.event_date) ? event.title : null)
+  const [ownStart, setStart] = useState(event ? time(event.start_time) : null)
+  const [ownLocation, setLocation] = useState(event ? (event.location ?? '') : null)
+  const [adding, setAdding] = useState(false)
+  const [maps, setMaps] = useState(event?.maps_url ?? '')
+
+  const title = ownTitle ?? (practice ? practiceTitle(date) : '')
+  const start = ownStart ?? (practice ? PRACTICE_START : '')
+  const location = ownLocation ?? (practice ? PRACTICE_LOCATIONS[0] : '')
+
+  // Locations of practices in every season, so a new one only has to be typed once.
+  const [used, setUsed] = useState<string[]>(events.flatMap((e) => (e.type === 'practice' && e.location) || []))
+  useEffect(() => {
+    db.from('events').select('location').eq('type', 'practice').not('location', 'is', null).then(({ data }) => {
+      if (data) setUsed((u) => [...u, ...data.map((d) => d.location as string)])
+    })
+  }, [])
+  const places = [...new Set([...PRACTICE_LOCATIONS, ...used, ...(location && !adding ? [location] : [])])]
+  const badLink = maps.trim() !== '' && !linkIn(maps)
 
   return (
     <FormSheet
       title={event ? 'Edit event' : 'Add event'} submit={event ? 'Save changes' : 'Add event'} onClose={onClose}
+      disabled={badLink || !date}
       onSubmit={async () => {
-        const row = { title: title.trim() || fallback, event_date: date, start_time: start || null, location: location.trim() || null }
+        const row = {
+          title: title.trim() || (practice ? practiceTitle(date) : 'Game day'),
+          event_date: date, start_time: start || null, location: location.trim() || null,
+          maps_url: practice ? (event?.maps_url ?? null) : linkIn(maps),
+        }
         if (event) return save(() => mustChange(db.from('events').update(row).eq('id', event.id).select('id')))
         const id = crypto.randomUUID()
         const ok = await save(() => must(db.from('events').insert({ id, type, season_id: season.id, ...row })))
@@ -85,15 +109,38 @@ export function EventForm({ event, onClose }: { event?: TeamEvent; onClose: () =
       }}
     >
       {!event && (
-        <Segments label="Event type" value={type} onChange={setType}
+        <Segments label="Event type" value={type} onChange={(t) => { setType(t); setLocation(null); setAdding(false) }}
           options={[{ id: 'practice', label: 'Practice' }, { id: 'gameday', label: 'Game day' }]} />
       )}
-      <Field label="Title"><input value={title} maxLength={80} placeholder={fallback} onChange={(e) => setTitle(e.target.value)} /></Field>
+      <Field label="Title"><input value={title} maxLength={80} placeholder={practice ? practiceTitle(date) : 'Game day'} onChange={(e) => setTitle(e.target.value)} /></Field>
       <div className="two">
         <Field label="Date"><input type="date" required value={date} onChange={(e) => setDate(e.target.value)} /></Field>
         <Field label="Start"><input type="time" value={start} onChange={(e) => setStart(e.target.value)} /></Field>
       </div>
-      <Field label="Location"><input value={location} maxLength={120} onChange={(e) => setLocation(e.target.value)} /></Field>
+      {practice ? (
+        <>
+          <Field label="Location">
+            <select value={adding ? NEW : location} onChange={(e) => {
+              const isNew = e.target.value === NEW
+              setAdding(isNew)
+              setLocation(isNew ? '' : e.target.value)
+            }}>
+              {places.map((p) => <option key={p}>{p}</option>)}
+              {event && !event.location && <option value="">No location</option>}
+              <option value={NEW}>Add new location…</option>
+            </select>
+          </Field>
+          {adding && <Field label="New location"><input autoFocus required value={location} maxLength={120} onChange={(e) => setLocation(e.target.value)} /></Field>}
+        </>
+      ) : (
+        <>
+          <Field label="Location"><input value={location} maxLength={120} onChange={(e) => setLocation(e.target.value)} /></Field>
+          <Field label="Google Maps link" hint="In Google Maps, open the place, choose Share and paste the link here.">
+            <input inputMode="url" autoComplete="off" value={maps} maxLength={1000} onChange={(e) => setMaps(e.target.value)} />
+          </Field>
+          {badLink && <p className="error" role="alert">That is not a link. It should start with https://</p>}
+        </>
+      )}
     </FormSheet>
   )
 }

@@ -85,6 +85,7 @@ export interface TeamEvent {
   event_date: string
   start_time: string | null
   location: string | null
+  maps_url: string | null
   attendance: { player_id: string }[]
   lineup_slots: { slot: SlotId; player_id: string }[]
   games: Game[]
@@ -101,18 +102,23 @@ export const emptyLine = (): StatLine =>
 export const pointsOf = (s: StatLine) =>
   STAT_KEYS.reduce((sum, k) => sum + s[k] * (POINTS[k] ?? 0), 0)
 
-/** An event counts once the coach has marked at least one player as present. */
+/** Attendance has been entered: at least one player is marked as present. */
 export const isTaken = (e: TeamEvent) => e.attendance.length > 0
+/** Only from its day on. Players can be marked earlier, to prepare a lineup. */
+export const isCounted = (e: TeamEvent, now = today()) => isTaken(e) && e.event_date <= now
+
+/** The next event, today's included. `events` are sorted by date. */
+export const nextEvent = (events: TeamEvent[], now = today()) => events.find((e) => e.event_date >= now)
 export const wasThere = (e: TeamEvent, playerId: string) =>
   e.attendance.some((a) => a.player_id === playerId)
 
 export interface Rate { attended: number; total: number; pct: number | null }
 
 /** Share of counted events of one type the player was at, from the day they joined. */
-export function rateOf(p: Player, events: TeamEvent[], type: TeamEvent['type']): Rate {
+export function rateOf(p: Player, events: TeamEvent[], type: TeamEvent['type'], now = today()): Rate {
   const relevant = events.filter(
     (e) =>
-      e.type === type && isTaken(e) &&
+      e.type === type && isCounted(e, now) &&
       (wasThere(e, p.id) || !p.joined_on || e.event_date >= p.joined_on),
   )
   const attended = relevant.filter((e) => wasThere(e, p.id)).length
@@ -127,11 +133,11 @@ export function rateOf(p: Player, events: TeamEvent[], type: TeamEvent['type']):
  * Practice attendance of a whole group: every attended practice of every player,
  * divided by every practice that counted for them.
  */
-export function groupRate(players: Player[], events: TeamEvent[]): Rate {
+export function groupRate(players: Player[], events: TeamEvent[], now = today()): Rate {
   let attended = 0
   let total = 0
   for (const p of players) {
-    const r = rateOf(p, events, 'practice')
+    const r = rateOf(p, events, 'practice', now)
     attended += r.attended
     total += r.total
   }
@@ -152,7 +158,7 @@ export const ABSENT_DAYS = 28
 export function weeksAbsent(p: Player, events: TeamEvent[], now = today()): number | null {
   const daysAgo = (d: string) => Math.round((Date.parse(now) - Date.parse(d)) / 864e5)
   const held = events.filter(
-    (e) => e.type === 'practice' && isTaken(e) && e.event_date <= now &&
+    (e) => e.type === 'practice' && isCounted(e, now) &&
       (wasThere(e, p.id) || !p.joined_on || e.event_date >= p.joined_on),
   )
   if (!held.some((e) => daysAgo(e.event_date) < ABSENT_DAYS)) return null
@@ -172,6 +178,24 @@ export function sumStats(games: Game[]): Map<string, StatLine> {
       for (const k of STAT_KEYS) line[k] += row[k]
       out.set(row.player_id, line)
     }
+  return out
+}
+
+/**
+ * Rank from 1 to 3 per category for one player, only where they are in the top 3.
+ * Equal values share a rank, and a zero never ranks.
+ */
+export function topRanks(stats: Map<string, StatLine>, playerId: string): Partial<Record<StatKey | 'points', number>> {
+  const own = stats.get(playerId)
+  const out: Partial<Record<StatKey | 'points', number>> = {}
+  if (!own) return out
+  const rank = (key: StatKey | 'points', value: (s: StatLine) => number) => {
+    if (!value(own)) return
+    const place = 1 + [...stats.values()].filter((s) => value(s) > value(own)).length
+    if (place <= 3) out[key] = place
+  }
+  rank('points', pointsOf)
+  for (const k of STAT_KEYS) rank(k, (s) => s[k])
   return out
 }
 
@@ -204,6 +228,19 @@ export const sortGames = (games: Game[]) =>
 
 export const byNumber = (a: Player, b: Player) =>
   (a.jersey_number ?? 1e4) - (b.jersey_number ?? 1e4) || a.name.localeCompare(b.name)
+
+export const PRACTICE_START = '22:00'
+/** The first one is preselected. Locations used before are added to the list. */
+export const PRACTICE_LOCATIONS = ['Limberg', 'BBS Brinkstraße']
+
+/** Standard title: Practice-22.12.2026 */
+export const practiceTitle = (date: string) => `Practice-${date.split('-').reverse().join('.')}`
+
+/**
+ * The link out of whatever was pasted. Sharing from the Maps app often copies
+ * the name of the place along with it. Null if there is no https link.
+ */
+export const linkIn = (text: string) => text.match(/https:\/\/[^\s"<>]+/)?.[0] ?? null
 
 /** Today in the visitor's time zone as YYYY-MM-DD. */
 export const today = () => new Date().toLocaleDateString('sv-SE')

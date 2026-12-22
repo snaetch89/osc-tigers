@@ -25,6 +25,9 @@ export function EventPage({ id }: { id: string }) {
         <div>
           <h1>{event.title}</h1>
           <p className="muted">{whenWhere(event)}</p>
+          {event.maps_url && (
+            <a className="btn small maplink" href={event.maps_url} target="_blank" rel="noreferrer"><Icon name="pin" size={18} />Open in Google Maps</a>
+          )}
         </div>
         {canEdit && (
           <div className="headactions">

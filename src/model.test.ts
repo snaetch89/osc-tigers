@@ -1,12 +1,13 @@
 import { expect, test } from 'vitest'
-import { emptyLine, groupRate, playsOn, pointsOf, rateOf, recordOf, recordText, sumStats, unitOf, weeksAbsent } from './model'
+import { emptyLine, groupRate, linkIn, nextEvent, playsOn, pointsOf, practiceTitle, topRanks, rateOf, recordOf, recordText, sumStats, unitOf, weeksAbsent } from './model'
 import type { Game, Player, TeamEvent } from './model'
 
+const LATER = '2027-12-31'
 const player = (o: Partial<Player> = {}): Player => ({
   id: 'a', name: 'A', jersey_number: 1, positions: ['QB'], joined_on: null, active: true, ...o,
 })
 const event = (date: string, present: string[], type: TeamEvent['type'] = 'practice'): TeamEvent => ({
-  id: date, type, title: 'x', event_date: date, start_time: null, location: null,
+  id: date, type, title: 'x', event_date: date, start_time: null, location: null, maps_url: null,
   attendance: present.map((player_id) => ({ player_id })), lineup_slots: [], games: [],
 })
 const game = (our: number | null, opp: number | null, stats: Partial<Game['player_stats'][0]>[] = []): Game => ({
@@ -25,14 +26,14 @@ test('attendance counts only events of that type with attendance taken', () => {
     event('2027-01-01', ['a']), event('2027-01-08', ['b']), event('2027-01-15', ['a', 'b']),
     event('2027-01-22', []), event('2027-01-23', ['b'], 'gameday'),
   ]
-  expect(rateOf(player(), events, 'practice')).toEqual({ attended: 2, total: 3, pct: 67 })
-  expect(rateOf(player(), events, 'gameday')).toEqual({ attended: 0, total: 1, pct: 0 })
-  expect(rateOf(player(), [], 'practice').pct).toBeNull()
+  expect(rateOf(player(), events, 'practice', LATER)).toEqual({ attended: 2, total: 3, pct: 67 })
+  expect(rateOf(player(), events, 'gameday', LATER)).toEqual({ attended: 0, total: 1, pct: 0 })
+  expect(rateOf(player(), [], 'practice', LATER).pct).toBeNull()
 })
 
 test('events before the join date only count if the player was there', () => {
   const events = [event('2027-01-01', ['b']), event('2027-01-02', ['a']), event('2027-02-01', ['a'])]
-  expect(rateOf(player({ joined_on: '2027-02-01' }), events, 'practice')).toEqual({ attended: 2, total: 2, pct: 100 })
+  expect(rateOf(player({ joined_on: '2027-02-01' }), events, 'practice', LATER)).toEqual({ attended: 2, total: 2, pct: 100 })
 })
 
 test('points go to the scorer: 6 per TD catch, 2 per two-point conversion', () => {
@@ -55,7 +56,7 @@ test('team attendance weighs every practice of every player, all-purpose counts 
   const both = player({ id: 'b', positions: ['WR', 'CB'] })
   const safety = player({ id: 'c', positions: ['S'], joined_on: '2027-01-08' })
   const events = [event('2027-01-01', ['a', 'b']), event('2027-01-08', ['a'])]
-  const rate = (ps: Player[]) => groupRate(ps, events)
+  const rate = (ps: Player[]) => groupRate(ps, events, LATER)
   const all = [qb, both, safety]
   expect(rate(all)).toEqual({ attended: 3, total: 5, pct: 60 })
   expect(rate(all.filter((p) => playsOn(p, 'offense'))).pct).toBe(75)
@@ -73,4 +74,32 @@ test('players are flagged after four weeks without practice', () => {
   expect(weeksAbsent(player({ id: 'c', joined_on: '2027-01-20' }), events, '2027-01-29')).toBeNull()
   // no practice in the last four weeks: a break, nobody is flagged
   expect(weeksAbsent(player(), events, '2027-03-30')).toBeNull()
+})
+
+test('top 3 ranks share places on a tie and ignore zeros', () => {
+  const line = (o: object) => ({ ...emptyLine(), ...o })
+  const stats = new Map([
+    ['a', line({ sack: 5, td_catch: 1 })], ['b', line({ sack: 5 })], ['c', line({ sack: 3 })], ['d', line({ sack: 1 })],
+  ])
+  expect(topRanks(stats, 'a')).toEqual({ sack: 1, td_catch: 1, points: 1 })
+  expect(topRanks(stats, 'b')).toEqual({ sack: 1 })
+  expect(topRanks(stats, 'c')).toEqual({ sack: 3 })
+  expect(topRanks(stats, 'd')).toEqual({})
+  expect(topRanks(stats, 'nobody')).toEqual({})
+})
+
+test('practice title and pasted map links', () => {
+  expect(practiceTitle('2027-01-05')).toBe('Practice-05.01.2027')
+  expect(linkIn('Sportplatz Limberg https://maps.app.goo.gl/AbC123 ')).toBe('https://maps.app.goo.gl/AbC123')
+  expect(linkIn('javascript:alert(1)')).toBeNull()
+  expect(linkIn('Limberg')).toBeNull()
+})
+
+test('an upcoming event with attendance is still next, and does not count yet', () => {
+  const events = [event('2027-01-01', ['a']), event('2027-01-10', ['b'])]
+  expect(nextEvent(events, '2027-01-05')?.id).toBe('2027-01-10')
+  expect(nextEvent(events, '2027-01-10')?.id).toBe('2027-01-10')
+  expect(nextEvent(events, '2027-01-11')).toBeUndefined()
+  expect(rateOf(player(), events, 'practice', '2027-01-05')).toEqual({ attended: 1, total: 1, pct: 100 })
+  expect(rateOf(player(), events, 'practice', '2027-01-10').pct).toBe(50)
 })
