@@ -10,6 +10,7 @@ import { Stats } from './screens/Stats'
 import { useStore } from './store'
 import { Empty, Field, FormSheet, go, Icon, useRoute } from './ui'
 import type { IconName } from './ui'
+import { VictoryWatch } from './Victory'
 
 const TABS: { path: string; label: string; icon: IconName }[] = [
   { path: '', label: 'Home', icon: 'home' },
@@ -52,7 +53,6 @@ export function App() {
 
   return (
     <>
-      <div className="scene" aria-hidden="true"><i className="sun" /><i className="sea" /><i className="palm left" /><i className="palm right" /></div>
       <header className="topbar">
         <a className="brand" href="#/" onClick={tapLogo}>
           <img src="/logo.png" alt="" width={62} height={36} />
@@ -78,6 +78,7 @@ export function App() {
         </div>
       )}
       <main key={route.join('/')}><Screen route={route} /></main>
+      <VictoryWatch />
       {askLogin && (
         <LoginSheet
           onClose={() => { setAskLogin(false); if (page === 'coach') go('') }}

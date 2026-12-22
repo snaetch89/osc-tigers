@@ -73,6 +73,8 @@ export interface Game {
   kickoff: string | null
   our_score: number | null
   opp_score: number | null
+  /** Finished by the coach. Only then it counts for the record. */
+  is_final: boolean
   created_at: string
   player_stats: (StatLine & { player_id: string })[]
 }
@@ -176,7 +178,7 @@ export function sumStats(games: Game[]): Map<string, StatLine> {
 export function recordOf(games: Game[]) {
   const r = { w: 0, l: 0, t: 0, scored: 0, allowed: 0 }
   for (const g of games) {
-    if (g.our_score === null || g.opp_score === null) continue
+    if (!g.is_final || g.our_score === null || g.opp_score === null) continue
     r.scored += g.our_score
     r.allowed += g.opp_score
     if (g.our_score > g.opp_score) r.w++
@@ -185,6 +187,10 @@ export function recordOf(games: Game[]) {
   }
   return r
 }
+
+/** Result of a finished game, null while it is open. */
+export const resultOf = (g: Game) =>
+  !g.is_final ? null : g.our_score! > g.opp_score! ? 'W' : g.our_score! < g.opp_score! ? 'L' : 'T'
 
 export const recordText = (r: { w: number; l: number; t: number }) =>
   r.t ? `${r.w}-${r.l}-${r.t}` : `${r.w}-${r.l}`

@@ -1,10 +1,7 @@
-import { byNumber, isTaken, pointsOf, rateOf, recordOf, recordText, sortGames, STATS, sumStats, today } from '../model'
+import { byNumber, isTaken, pointsOf, rateOf, recordOf, recordText, resultOf, sortGames, STATS, sumStats, today } from '../model'
 import type { Player, StatKey } from '../model'
 import { useStore } from '../store'
 import { DateBlock, Icon, Num, pct, time } from '../ui'
-
-export const resultOf = (our: number | null, opp: number | null) =>
-  our === null || opp === null ? null : our > opp ? 'W' : our < opp ? 'L' : 'T'
 
 export function Home() {
   const { season, events, roster, canEdit, archived } = useStore()
@@ -66,7 +63,7 @@ export function Home() {
           <h2><a href={`#/events/${lastDay.id}`}>{lastDay.title}</a></h2>
           {sortGames(lastDay.games).map((g) => (
             <a className="line" key={g.id} href={`#/events/${lastDay.id}/games/${g.id}`}>
-              <span className="result" data-r={resultOf(g.our_score, g.opp_score)}>{resultOf(g.our_score, g.opp_score) ?? '–'}</span>
+              <span className="result" data-r={resultOf(g)}>{resultOf(g) ?? '–'}</span>
               <span className="grow"><b>{g.opponent}</b></span>
               <span className="score">{g.our_score === null ? time(g.kickoff) || 'Not played' : `${g.our_score}:${g.opp_score}`}</span>
             </a>

@@ -61,11 +61,18 @@ const patchGame = (eventId: string, gameId: string, f: (g: Game) => Game) =>
   })
 
 function Scoreboard({ event, game }: { event: TeamEvent; game: Game }) {
-  const { canEdit, save } = useStore()
+  const { canEdit: editor, save, toast } = useStore()
+  // A finished game is locked until it is reopened.
+  const canEdit = editor && !game.is_final
   const set = (our_score: number | null, opp_score: number | null) => void save(
     () => mustChange(db.from('games').update({ our_score, opp_score }).eq('id', game.id).select('id')),
     patchGame(event.id, game.id, (g) => ({ ...g, our_score, opp_score })),
   )
+  const setFinal = async (is_final: boolean) => {
+    // Not shown before it is saved: a win starts the celebration.
+    const ok = await save(() => mustChange(db.from('games').update({ is_final }).eq('id', game.id).select('id')))
+    if (ok && is_final && game.our_score! <= game.opp_score!) toast('Game finished.')
+  }
   const our = game.our_score ?? 0
   const opp = game.opp_score ?? 0
   const clamp = (n: number) => Math.min(999, Math.max(0, n))
@@ -87,9 +94,19 @@ function Scoreboard({ event, game }: { event: TeamEvent; game: Game }) {
     <section className="scoreboard glass">
       {side('Flag Tigers', game.our_score, (n) => set(n, opp))}
       {side(game.opponent, game.opp_score, (n) => set(our, n))}
-      {canEdit && (game.our_score === null
-        ? <button className="btn small clear" onClick={() => set(0, 0)}>Start at 0:0</button>
-        : <button className="btn small clear" onClick={() => set(null, null)}>Clear score</button>)}
+      <p className="state">{game.is_final ? 'Final score' : game.our_score === null ? 'Not played yet' : 'In progress'}</p>
+      {editor && (
+        <div className="clear">
+          {game.is_final
+            ? <button className="btn small" onClick={() => void setFinal(false)}>Reopen game</button>
+            : game.our_score === null
+              ? <button className="btn small" onClick={() => set(0, 0)}>Start at 0:0</button>
+              : <>
+                  <button className="btn" onClick={() => set(null, null)}>Clear score</button>
+                  <button className="btn primary" onClick={() => void setFinal(true)}>Finish game</button>
+                </>}
+        </div>
+      )}
     </section>
   )
 }

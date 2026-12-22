@@ -1,11 +1,10 @@
 import { useState } from 'react'
 import { db, must, mustChange } from '../db'
-import { byNumber, recordOf, recordText, SLOTS, sortGames, UNITS, unitOf, wasThere } from '../model'
+import { byNumber, recordOf, recordText, resultOf, SLOTS, sortGames, UNITS, unitOf, wasThere } from '../model'
 import type { Player, SlotId, TeamEvent } from '../model'
 import { useStore } from '../store'
 import { Back, ConfirmSheet, Empty, Field, FormSheet, go, Icon, Num, Segments, Sheet, time, whenWhere } from '../ui'
 import { EventForm } from './Events'
-import { resultOf } from './Home'
 
 type Tab = 'attendance' | 'lineup' | 'games'
 // Remembered per event, so coming back from a game opens the games tab again.
@@ -225,11 +224,12 @@ function Games({ event }: { event: TeamEvent }) {
       {!event.games.length && <Empty title="No games yet"><p>{canEdit ? 'Add each opponent of the day, then enter score and stats per game.' : 'Games of this day will show up here.'}</p></Empty>}
       <div className="columns">
         {sortGames(event.games).map((g) => {
-          const r = resultOf(g.our_score, g.opp_score)
+          const r = resultOf(g)
           return (
             <a className="gamecard glass" key={g.id} href={`#/events/${event.id}/games/${g.id}`}>
-              <span className="grow"><b>{g.opponent}</b><small>{time(g.kickoff) || (r ? 'Final score' : 'Not played yet')}</small></span>
-              {r && <><span className="score">{g.our_score}:{g.opp_score}</span><span className="result" data-r={r}>{r}</span></>}
+              <span className="grow"><b>{g.opponent}</b><small>{[time(g.kickoff), r ? 'Final' : g.our_score === null ? 'Not played yet' : 'In progress'].filter(Boolean).join(' · ')}</small></span>
+              {g.our_score !== null && <span className="score">{g.our_score}:{g.opp_score}</span>}
+              {r && <span className="result" data-r={r}>{r}</span>}
               <Icon name="next" />
             </a>
           )

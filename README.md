@@ -28,6 +28,7 @@ Alle Regeln stehen in `src/model.ts`, die Tests in `src/model.test.ts`.
 - **Trainingsbeteiligung:** besuchte Trainings geteilt durch alle Trainings, bei denen Anwesenheit eingetragen ist. Game Days zählen getrennt. Wer später dazukommt, wird ab dem Datum „Count attendance from“ gerechnet.
 - **Team, Offense, Defense:** alle besuchten Trainings geteilt durch alle möglichen. All-Purpose-Spieler zählen für Offense und Defense.
 - **Lange nicht da:** hervorgehoben ab 4 Wochen ohne Training, sofern in dieser Zeit Trainings stattfanden.
+- **Bilanz:** Ein Spiel zählt erst nach „Finish game“. Bei einem Sieg läuft die Sieger-Animation auf jedem Gerät, das die App gerade offen hat.
 - **Total Points:** Touchdown-Catch 6, Two-Point-Conversion 2, jeweils für den Spieler, der punktet (`POINTS` in `src/model.ts`).
 
 ## Entwicklung

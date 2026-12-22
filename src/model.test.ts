@@ -10,7 +10,7 @@ const event = (date: string, present: string[], type: TeamEvent['type'] = 'pract
   attendance: present.map((player_id) => ({ player_id })), lineup_slots: [], games: [],
 })
 const game = (our: number | null, opp: number | null, stats: Partial<Game['player_stats'][0]>[] = []): Game => ({
-  id: 'g', opponent: 'o', kickoff: null, our_score: our, opp_score: opp, created_at: '',
+  id: 'g', opponent: 'o', kickoff: null, our_score: our, opp_score: opp, is_final: our !== null, created_at: '',
   player_stats: stats.map((s) => ({ player_id: 'a', ...emptyLine(), ...s })),
 })
 
@@ -44,8 +44,8 @@ test('stats add up over games', () => {
   expect([sum.sack, sum.td_pass]).toEqual([3, 1])
 })
 
-test('record ignores games without a score', () => {
-  const r = recordOf([game(20, 12), game(6, 6), game(0, 8), game(null, null)])
+test('record ignores games that are not finished', () => {
+  const r = recordOf([game(20, 12), game(6, 6), game(0, 8), game(null, null), { ...game(50, 0), is_final: false }])
   expect(recordText(r)).toBe('1-1-1')
   expect([r.scored, r.allowed]).toEqual([26, 26])
 })
