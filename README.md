@@ -6,7 +6,7 @@ Oberfläche auf Englisch, optimiert fürs Handy (lässt sich zum Startbildschirm
 ## Ansehen und bearbeiten
 
 - **Ansehen:** Jeder mit dem Link, ohne Anmeldung.
-- **Bearbeiten:** Fünfmal schnell auf das Logo oben links tippen oder `/#/coach` öffnen, dann das Passwort eingeben. Die Anmeldung gilt auf dem Gerät 30 Tage.
+- **Bearbeiten:** Dreimal schnell auf den Tigerkopf tippen (oben links oder auf der Startseite) oder `/#/coach` öffnen, dann das Passwort eingeben. Die Anmeldung gilt auf dem Gerät 30 Tage.
 
 Im Edit Mode schaltet der Knopf neben „Exit edit mode“ für alle zwischen Summer Mode und Winter Mode um.
 

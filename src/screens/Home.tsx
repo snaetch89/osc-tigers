@@ -1,4 +1,4 @@
-import { byNumber, isCounted, nextEvent, pointsOf, rateOf, recordOf, recordText, resultOf, sortGames, STATS, sumStats } from '../model'
+import { byNumber, isCounted, nextEvent, pointsOf, rateOf, recordOf, recordText, resultOf, sortGames, STAT_KEYS, STATS, sumStats } from '../model'
 import type { Player, StatKey } from '../model'
 import { useStore } from '../store'
 import { Logo } from '../theme'
@@ -20,8 +20,8 @@ export function Home() {
   const stat = (k: StatKey) => (p: Player) => stats.get(p.id)?.[k] ?? 0
   const leaders = [
     { label: 'Total Points', top: best((p) => { const s = stats.get(p.id); return s ? pointsOf(s) : 0 }) },
-    ...(['td_pass', 'td_catch', 'flag_pull', 'interception', 'sack'] as const).map((k) => ({ label: `${STATS[k].label}${k === 'td_pass' ? 'es' : k === 'td_catch' ? 'es' : 's'}`, top: best(stat(k)) })),
-  ].filter((l) => l.top)
+    ...STAT_KEYS.map((k) => ({ label: STATS[k].label + (/(s|ch)$/.test(STATS[k].label) ? 'es' : 's'), top: best(stat(k)) })),
+  ]
   const regulars = roster
     .map((p) => ({ p, r: rateOf(p, events, 'practice') }))
     .filter((x) => x.r.attended)
@@ -72,15 +72,21 @@ export function Home() {
         </section>
       )}
 
-      {leaders.length > 0 && (
+      {leaders.some((l) => l.top) && (
         <section className="panel glass">
           <h2>Season leaders</h2>
-          {leaders.map(({ label, top }) => (
-            <a className="line" key={label} href={`#/roster/${top!.p.id}`}>
-              <Num player={top!.p} />
-              <span className="grow"><b>{top!.p.name}</b><small>{label}</small></span>
-              <span className="score">{top!.v}</span>
+          {leaders.map(({ label, top }) => top ? (
+            <a className="line" key={label} href={`#/roster/${top.p.id}`}>
+              <Num player={top.p} />
+              <span className="grow"><b>{top.p.name}</b><small>{label}</small></span>
+              <span className="score">{top.v}</span>
             </a>
+          ) : (
+            <div className="line" key={label}>
+              <span className="num">–</span>
+              <span className="grow muted">Nobody yet<small>{label}</small></span>
+              <span className="score">0</span>
+            </div>
           ))}
         </section>
       )}

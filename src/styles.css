@@ -110,6 +110,7 @@ small { font-size: 0.84rem; color: var(--soft); }
 .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 850; font-stretch: 68%;
   text-transform: uppercase; font-size: 1.25rem; line-height: 1; min-height: 44px; -webkit-user-select: none; user-select: none; }
 .brand img { display: block; }
+.brand, .hero img { touch-action: manipulation; user-select: none; -webkit-user-select: none; }
 .editbar { margin-left: auto; display: flex; gap: 8px; }
 @media (max-width: 859px) { .topbar[data-editor='true'] .brand span { display: none; } }
 .tabs { position: fixed; z-index: 10; left: 12px; right: 12px; bottom: calc(10px + env(safe-area-inset-bottom));
@@ -163,6 +164,7 @@ main > * { min-width: 0; }
 .grow > b, .grow > small { display: block; overflow-wrap: anywhere; }
 .score { font-size: 1.5rem; font-weight: 800; font-stretch: 75%; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .num { flex: none; min-width: 40px; height: 40px; padding: 0 6px; display: grid; place-items: center; border-radius: 12px; font-weight: 850; font-stretch: 75%; font-size: 1.2rem; font-variant-numeric: tabular-nums; color: var(--ink); background: var(--unit); }
+.num:not([data-unit]) { color: var(--text); background: rgb(255 255 255 / 0.12); }
 [data-unit='offense'] { --unit: var(--amber); }
 [data-unit='defense'] { --unit: var(--cyan); }
 [data-unit='all-purpose'] { --unit: var(--pink); }

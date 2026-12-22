@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { db, login, logout, mustChange } from './db'
 import { EventPage } from './screens/EventPage'
 import { Events } from './screens/Events'
@@ -44,22 +44,27 @@ export function App() {
   const [askLogin, setAskLogin] = useState(false)
   const page = route[0] ?? ''
 
-  // The hidden login: tap the logo five times quickly, or open #/coach.
-  const taps = useRef<number[]>([])
-  const tapLogo = () => {
-    const now = Date.now()
-    taps.current = [...taps.current.filter((t) => now - t < 2500), now]
-    if (taps.current.length >= 5 && !editor) {
-      taps.current = []
+  // The hidden login: tap a tiger head (top left or on Home) three times quickly, or open #/coach.
+  useEffect(() => {
+    if (editor) return
+    let taps: number[] = []
+    const onClick = (e: MouseEvent) => {
+      if (!(e.target as Element).closest('.brand, .hero img')) return
+      const now = Date.now()
+      taps = [...taps.filter((t) => now - t < 1500), now]
+      if (taps.length < 3) return
+      taps = []
       setAskLogin(true)
     }
-  }
+    document.addEventListener('click', onClick)
+    return () => document.removeEventListener('click', onClick)
+  }, [editor])
   useEffect(() => { if (page === 'coach' && !editor) setAskLogin(true) }, [page, editor])
 
   return (
     <>
       <header className="topbar" data-editor={editor}>
-        <a className="brand" href="#/" onClick={tapLogo}>
+        <a className="brand" href="#/">
           <Logo width={62} />
           <span>OSC Flag Tigers</span>
         </a>
