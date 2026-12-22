@@ -3,7 +3,7 @@ import { db, must, mustChange } from '../db'
 import { isTaken, linkIn, PRACTICE_LOCATIONS, PRACTICE_START, practiceTitle, recordOf, recordText, today } from '../model'
 import type { TeamEvent } from '../model'
 import { useStore } from '../store'
-import { DateBlock, Empty, Field, FormSheet, go, Icon, Segments, time } from '../ui'
+import { DateBlock, Empty, Field, FormSheet, go, Icon, Segments, time, TypeTag } from '../ui'
 
 export function Events() {
   const { events, canEdit } = useStore()
@@ -47,8 +47,8 @@ function EventList({ title, events }: { title: string; events: TeamEvent[] }) {
             <span className="grow">
               <b>{e.title}</b>
               <small>
+                <TypeTag type={e.type} />
                 {[
-                  e.type === 'gameday' ? 'Game day' : 'Practice',
                   time(e.start_time),
                   isTaken(e) ? `${e.attendance.length} present` : e.event_date <= today() && 'Attendance open',
                 ].filter(Boolean).join(' · ')}

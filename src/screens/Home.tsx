@@ -2,7 +2,7 @@ import { byNumber, isCounted, nextEvent, pointsOf, rateOf, recordOf, recordText,
 import type { Player, StatKey } from '../model'
 import { useStore } from '../store'
 import { Logo } from '../theme'
-import { DateBlock, Icon, Num, pct, time } from '../ui'
+import { DateBlock, Icon, Num, pct, time, TypeTag } from '../ui'
 
 export function Home() {
   const { season, events, roster, canEdit, archived } = useStore()
@@ -51,7 +51,7 @@ export function Home() {
         {next ? (
           <a className="line" href={`#/events/${next.id}`}>
             <DateBlock date={next.event_date} />
-            <span className="grow"><b>{next.title}</b><small>{[time(next.start_time), next.location].filter(Boolean).join(' · ') || (next.type === 'gameday' ? 'Game day' : 'Practice')}</small></span>
+            <span className="grow"><b>{next.title}</b><small><TypeTag type={next.type} />{[time(next.start_time), next.location].filter(Boolean).join(' · ')}</small></span>
             <Icon name="next" />
           </a>
         ) : (

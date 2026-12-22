@@ -62,6 +62,10 @@ export const AbsentTag = ({ weeks }: { weeks: number }) => (
   <span className="absent-tag">{weeks} weeks without practice</span>
 )
 
+export const TypeTag = ({ type }: { type: TeamEvent['type'] }) => (
+  <span className="type-tag" data-type={type}>{type === 'gameday' ? 'Game day' : 'Practice'}</span>
+)
+
 export function DateBlock({ date }: { date: string }) {
   const d = asDate(date)
   return (

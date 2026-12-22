@@ -52,13 +52,10 @@
   --input: rgb(4 22 48 / 0.45);
   --glass: rgb(13 48 90 / 0.78);
   --title: linear-gradient(#ffffff 20%, #d3eeff 55%, #7fcbf7 95%);
-  --sky: linear-gradient(#0a1f42 0%, #124079 24%, #2674b0 46%, #6fb7df 62%, #cfeaf8 75%);
+  --sky: linear-gradient(#0a1f42 0%, #124079 24%, #2674b0 46%, #6fb7df 62%, #cfeaf8 68%);
   --sun: linear-gradient(#ffffff, #eaf7ff 60%, #bfe2f6);
   --sunglow: rgb(225 244 255 / 0.65);
-  --ground: radial-gradient(75% 60% at 12% 34%, #f4fbff 60%, transparent 61%),
-    radial-gradient(85% 70% at 92% 44%, #dcf0fb 60%, transparent 61%),
-    linear-gradient(#e6f5fd, #8dbfe0 60%, #3f7fb3);
-  --tree: url('/fir.svg');
+  --ground: url('/endzone.svg') top / cover no-repeat;
   --party: radial-gradient(circle at 50% 42%, #4aa6dd, #1a5a9a 45%, #0a2246 85%);
   --ray: rgb(255 255 255 / 0.17);
 }
@@ -85,6 +82,10 @@ small { font-size: 0.84rem; color: var(--soft); }
 .sun { left: 50%; top: 44%; width: min(62vw, 46vh); aspect-ratio: 1; translate: -50% 0; border-radius: 50%;
   background: var(--sun); box-shadow: 0 0 120px 20px var(--sunglow); }
 .sea { inset: 76% 0 0; background: var(--ground); }
+[data-theme='winter'] .sun { top: 36%; }
+[data-theme='winter'] .sea { top: 66%; }
+[data-theme='winter'] .palm { display: none; }
+@media (min-aspect-ratio: 1/1) { :root[data-theme='winter'] { --ground: url('/endzone-wide.svg') top / cover no-repeat; } }
 .palm { bottom: -3%; height: 78%; aspect-ratio: 6 / 10; background: var(--tree) bottom / contain no-repeat; }
 .palm.left { left: max(-22vh, -44vw); }
 .palm.right { right: max(-24vh, -48vw); height: 64%; scale: -1 1; }
@@ -177,6 +178,8 @@ main > * { min-width: 0; }
 .meter i { display: block; height: 100%; border-radius: 4px; background: var(--unit, var(--amber)); scale: var(--v) 1; transform-origin: left; }
 .was { font-weight: 650; color: var(--soft); }
 .was[data-there='true'] { color: #8ff0a4; }
+.type-tag { display: inline-block; margin-right: 7px; padding: 2px 8px; border-radius: 8px; font-weight: 750; color: var(--text); background: rgb(255 255 255 / 0.18); }
+.type-tag[data-type='gameday'] { color: var(--ink); background: linear-gradient(var(--hi), var(--tiger)); }
 .absent-tag { display: inline-block; margin-top: 5px; padding: 2px 9px; border-radius: 9px; font-size: 0.82rem; font-weight: 700; color: #3a0014; background: #ffa3ae; }
 .line[data-absent='true'] { background-color: rgb(255 70 100 / 0.2); }
 .absent-note { margin-bottom: 10px; color: #ffc2ca; font-weight: 600; }
@@ -306,9 +309,11 @@ tbody tr:last-child > * { border-bottom: 0; }
 .statlist dd { font-size: 2rem; line-height: 1.05; font-weight: 850; font-stretch: 68%; font-variant-numeric: tabular-nums; }
 
 .statlist dd { display: flex; align-items: center; gap: 7px; }
-.top-tag { padding: 3px 7px; border-radius: 8px; font-size: 0.85rem; line-height: 1.1; font-weight: 800; font-stretch: 88%; color: var(--ink); background: #f0a36b; }
-.top-tag[data-rank='1'] { background: #ffd45e; }
-.top-tag[data-rank='2'] { background: #dfe3ee; }
+.rank { padding: 3px 7px; border-radius: 8px; font-size: 0.85rem; line-height: 1.1; font-weight: 800; font-stretch: 88%; color: var(--text); background: rgb(255 255 255 / 0.18); }
+.rank[data-rank='1'] { background: #ffd45e; }
+.rank[data-rank='3'] { background: #f0a36b; }
+.rank:is([data-rank='1'], [data-rank='2'], [data-rank='3']) { color: var(--ink); }
+.rank[data-rank='2'] { background: #dfe3ee; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
 /* ---------------------------------------------------------------- sheets */

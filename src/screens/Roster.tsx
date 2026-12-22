@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { db, DbError, must, mustChange } from '../db'
-import { byNumber, emptyLine, isCounted, pointsOf, POSITIONS, rateOf, STAT_KEYS, STATS, sumStats, today, topRanks, UNITS, unitOf, wasThere, weeksAbsent } from '../model'
+import { byNumber, emptyLine, isCounted, ordinal, pointsOf, POSITIONS, rateOf, STAT_KEYS, STATS, sumStats, today, ranksOf, UNITS, unitOf, wasThere, weeksAbsent } from '../model'
 import type { Player, Position } from '../model'
 import { useStore } from '../store'
 import { AbsentTag, Back, ConfirmSheet, DateBlock, dateShort, Empty, Field, FormSheet, go, Icon, Meter, Num, pct } from '../ui'
@@ -57,9 +57,9 @@ export function Roster() {
   )
 }
 
-/** Shown next to a stat when the player is in the team's top 3. */
-const TopTag = ({ rank }: { rank?: number }) =>
-  rank ? <span className="top-tag" data-rank={rank}>{['1st', '2nd', '3rd'][rank - 1]}<span className="sr"> in the team</span></span> : null
+/** The player's place in the team, next to every stat above zero. */
+const RankTag = ({ rank }: { rank?: number }) =>
+  rank ? <span className="rank" data-rank={rank}>{ordinal(rank)}<span className="sr"> in the team</span></span> : null
 
 export function PlayerPage({ id }: { id: string }) {
   const { playerById, events, canEdit, archived, save } = useStore()
@@ -71,7 +71,7 @@ export function PlayerPage({ id }: { id: string }) {
   const gameday = rateOf(p, events, 'gameday')
   const teamStats = sumStats(events.flatMap((e) => e.games))
   const stats = teamStats.get(id) ?? emptyLine()
-  const top = topRanks(teamStats, id)
+  const ranks = ranksOf(teamStats, id)
   const unit = unitOf(p)
   const keys = STAT_KEYS.filter((k) => unit === 'all-purpose' || STATS[k].side === unit || stats[k] > 0)
   const weeks = archived || !p.active ? null : weeksAbsent(p, events)
@@ -110,8 +110,8 @@ export function PlayerPage({ id }: { id: string }) {
         <section className="panel glass">
           <h2>Season stats</h2>
           <dl className="statlist">
-            {(unit !== 'defense' || pointsOf(stats) > 0) && <div><dt>Total Points</dt><dd>{pointsOf(stats)}<TopTag rank={top.points} /></dd></div>}
-            {keys.map((k) => <div key={k}><dt>{STATS[k].label}</dt><dd>{stats[k]}<TopTag rank={top[k]} /></dd></div>)}
+            {(unit !== 'defense' || pointsOf(stats) > 0) && <div><dt>Total Points</dt><dd>{pointsOf(stats)}<RankTag rank={ranks.points} /></dd></div>}
+            {keys.map((k) => <div key={k}><dt>{STATS[k].label}</dt><dd>{stats[k]}<RankTag rank={ranks[k]} /></dd></div>)}
           </dl>
         </section>
         {history.length > 0 && (

@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { emptyLine, groupRate, linkIn, nextEvent, playsOn, pointsOf, practiceTitle, topRanks, rateOf, recordOf, toUrl, hostOf, recordText, sumStats, unitOf, weeksAbsent } from './model'
+import { emptyLine, groupRate, linkIn, nextEvent, playsOn, pointsOf, practiceTitle, ordinal, ranksOf, rateOf, recordOf, toUrl, hostOf, recordText, sumStats, unitOf, weeksAbsent } from './model'
 import type { Game, Player, TeamEvent } from './model'
 
 const LATER = '2027-12-31'
@@ -76,16 +76,17 @@ test('players are flagged after four weeks without practice', () => {
   expect(weeksAbsent(player(), events, '2027-03-30')).toBeNull()
 })
 
-test('top 3 ranks share places on a tie and ignore zeros', () => {
+test('ranks share places on a tie and ignore zeros', () => {
   const line = (o: object) => ({ ...emptyLine(), ...o })
   const stats = new Map([
     ['a', line({ sack: 5, td_catch: 1 })], ['b', line({ sack: 5 })], ['c', line({ sack: 3 })], ['d', line({ sack: 1 })],
   ])
-  expect(topRanks(stats, 'a')).toEqual({ sack: 1, td_catch: 1, points: 1 })
-  expect(topRanks(stats, 'b')).toEqual({ sack: 1 })
-  expect(topRanks(stats, 'c')).toEqual({ sack: 3 })
-  expect(topRanks(stats, 'd')).toEqual({})
-  expect(topRanks(stats, 'nobody')).toEqual({})
+  expect(ranksOf(stats, 'a')).toEqual({ sack: 1, td_catch: 1, points: 1 })
+  expect(ranksOf(stats, 'b')).toEqual({ sack: 1 })
+  expect(ranksOf(stats, 'c')).toEqual({ sack: 3 })
+  expect(ranksOf(stats, 'd')).toEqual({ sack: 4 })
+  expect([1, 2, 3, 4, 11, 12, 13, 21, 22].map(ordinal)).toEqual(['1st', '2nd', '3rd', '4th', '11th', '12th', '13th', '21st', '22nd'])
+  expect(ranksOf(stats, 'nobody')).toEqual({})
 })
 
 test('practice title and pasted map links', () => {

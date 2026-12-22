@@ -184,21 +184,25 @@ export function sumStats(games: Game[]): Map<string, StatLine> {
 }
 
 /**
- * Rank from 1 to 3 per category for one player, only where they are in the top 3.
- * Equal values share a rank, and a zero never ranks.
+ * Rank in the team per category for one player. Equal values share a rank, and
+ * a zero has none.
  */
-export function topRanks(stats: Map<string, StatLine>, playerId: string): Partial<Record<StatKey | 'points', number>> {
+export function ranksOf(stats: Map<string, StatLine>, playerId: string): Partial<Record<StatKey | 'points', number>> {
   const own = stats.get(playerId)
   const out: Partial<Record<StatKey | 'points', number>> = {}
   if (!own) return out
   const rank = (key: StatKey | 'points', value: (s: StatLine) => number) => {
     if (!value(own)) return
-    const place = 1 + [...stats.values()].filter((s) => value(s) > value(own)).length
-    if (place <= 3) out[key] = place
+    out[key] = 1 + [...stats.values()].filter((s) => value(s) > value(own)).length
   }
   rank('points', pointsOf)
   for (const k of STAT_KEYS) rank(k, (s) => s[k])
   return out
+}
+
+export function ordinal(n: number) {
+  const teen = n % 100 > 10 && n % 100 < 14
+  return n + ((!teen && ['th', 'st', 'nd', 'rd'][n % 10]) || 'th')
 }
 
 export function recordOf(games: Game[]) {
