@@ -34,6 +34,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [message, setMessage] = useState<{ text: string; key: number } | null>(null)
 
   const viewed = useRef<string | null>(null) // null: the open season
+  const confirmed = useRef<Data | null>(null) // what the database is known to hold
   const pending = useRef(0)
   const version = useRef(0)
   const queue = useRef<Promise<unknown>>(Promise.resolve())
@@ -53,7 +54,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     const events = await loadEvents(season.id)
     // Something was changed or loaded in the meantime: this answer is outdated.
     if (v !== version.current || pending.current) return
-    setData({ seasons, season, players, events })
+    confirmed.current = { seasons, season, players, events }
+    setData(confirmed.current)
     setFailed(false)
   }, [])
 
@@ -89,6 +91,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         let ok = true
         try {
           await work()
+          if (change && confirmed.current) confirmed.current = change(confirmed.current)
         } catch (e) {
           ok = false
           if (e instanceof DbError && (e.code === '42501' || e.code === 'no_rows')) {
@@ -102,7 +105,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           }
         }
         pending.current--
-        if (!pending.current) await reload().catch(() => {})
+        if (!pending.current) {
+          // Take back what was shown but never saved, even if reloading fails too.
+          if (!ok) setData(confirmed.current)
+          await reload().catch(() => {})
+        }
         return ok
       })
       queue.current = run

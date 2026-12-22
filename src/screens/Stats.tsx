@@ -56,7 +56,7 @@ function AttendanceRanking({ players }: { players: Player[] }) {
     })
   const absent = rows.filter((r) => r.weeks !== null).length
   const groups = [
-    { label: 'Whole team', unit: 'all', rate: groupRate(players, events) },
+    { label: 'Team', unit: 'all', rate: groupRate(players, events) },
     { label: 'Offense', unit: 'offense', rate: groupRate(players.filter((p) => playsOn(p, 'offense')), events) },
     { label: 'Defense', unit: 'defense', rate: groupRate(players.filter((p) => playsOn(p, 'defense')), events) },
   ]
