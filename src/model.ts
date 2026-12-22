@@ -36,18 +36,21 @@ export const STAT_KEYS = Object.keys(STATS) as StatKey[]
 /** Points a player gets per stat. Change the values here to change "Total Points". */
 export const POINTS: Partial<Record<StatKey, number>> = { td_catch: 6, two_pt: 2 }
 
-/** Starting lineup, 5 on each side. x/y are the spot on the drawn field in percent. */
+/**
+ * Starting lineup, 5 on each side. `label` is what the coach calls the spot,
+ * `pos` the roster position that fits it. x/y are the spot on the drawn field in percent.
+ */
 export const SLOTS = [
-  { id: 'WR1', side: 'offense', pos: 'WR', x: 14, y: 30 },
-  { id: 'C', side: 'offense', pos: 'C', x: 50, y: 30 },
-  { id: 'WR2', side: 'offense', pos: 'WR', x: 86, y: 30 },
-  { id: 'WR3', side: 'offense', pos: 'WR', x: 74, y: 70 },
-  { id: 'QB', side: 'offense', pos: 'QB', x: 50, y: 76 },
-  { id: 'S1', side: 'defense', pos: 'S', x: 31, y: 24 },
-  { id: 'S2', side: 'defense', pos: 'S', x: 69, y: 24 },
-  { id: 'CB1', side: 'defense', pos: 'CB', x: 14, y: 66 },
-  { id: 'BL', side: 'defense', pos: 'BL', x: 50, y: 74 },
-  { id: 'CB2', side: 'defense', pos: 'CB', x: 86, y: 66 },
+  { id: 'WR1', side: 'offense', pos: 'WR', label: 'X', name: 'Wide Receiver X', x: 14, y: 30 },
+  { id: 'C', side: 'offense', pos: 'C', label: 'C', name: 'Center', x: 50, y: 30 },
+  { id: 'WR2', side: 'offense', pos: 'WR', label: 'Z', name: 'Wide Receiver Z', x: 86, y: 30 },
+  { id: 'WR3', side: 'offense', pos: 'WR', label: 'Y', name: 'Wide Receiver Y', x: 74, y: 70 },
+  { id: 'QB', side: 'offense', pos: 'QB', label: 'QB', name: 'Quarterback', x: 50, y: 76 },
+  { id: 'S1', side: 'defense', pos: 'S', label: 'SS', name: 'Strong Safety', x: 31, y: 24 },
+  { id: 'S2', side: 'defense', pos: 'S', label: 'FS', name: 'Free Safety', x: 69, y: 24 },
+  { id: 'CB1', side: 'defense', pos: 'CB', label: 'CB', name: 'Cornerback', x: 14, y: 66 },
+  { id: 'BL', side: 'defense', pos: 'BL', label: 'B', name: 'Blitzer', x: 50, y: 74 },
+  { id: 'CB2', side: 'defense', pos: 'CB', label: 'CB', name: 'Cornerback', x: 86, y: 66 },
 ] as const
 export type SlotId = (typeof SLOTS)[number]['id']
 

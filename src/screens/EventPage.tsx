@@ -178,14 +178,14 @@ function Lineup({ event, toAttendance }: { event: TeamEvent; toAttendance: () =>
                 const p = playerById.get(inSlot(s.id) ?? '')
                 const inner = (
                   <>
-                    <span className="spot-num">{p ? (p.jersey_number ?? s.pos) : canEdit ? <Icon name="plus" /> : ''}</span>
-                    <span className="spot-name">{p ? p.name : s.pos}</span>
-                    {p && <small>{s.pos}</small>}
+                    <span className="spot-num">{p ? (p.jersey_number ?? s.label) : canEdit ? <Icon name="plus" /> : ''}</span>
+                    <span className="spot-name">{p ? p.name : s.label}</span>
+                    {p && <small>{s.label}</small>}
                   </>
                 )
                 const pos = { left: `${s.x}%`, top: `${s.y}%` }
                 return canEdit
-                  ? <button className="spot" data-filled={!!p} style={pos} key={s.id} onClick={() => setPicking(s.id)} aria-label={`${s.pos}: ${p?.name ?? 'choose player'}`}>{inner}</button>
+                  ? <button className="spot" data-filled={!!p} style={pos} key={s.id} onClick={() => setPicking(s.id)} aria-label={`${s.label}: ${p?.name ?? 'choose player'}`}>{inner}</button>
                   : <div className="spot" data-filled={!!p} style={pos} key={s.id}>{inner}</div>
               })}
             </div>
@@ -193,15 +193,15 @@ function Lineup({ event, toAttendance }: { event: TeamEvent; toAttendance: () =>
         ))}
       </div>
       {slot && (
-        <Sheet title={{ QB: 'Quarterback', C: 'Center', WR: 'Wide Receiver', S: 'Safety', CB: 'Cornerback', BL: 'Blitzer' }[slot.pos]} onClose={() => setPicking(null)}>
+        <Sheet title={slot.name} onClose={() => setPicking(null)}>
           <div className="picklist">
             {candidates.map((p) => {
               const other = event.lineup_slots.find((l) => l.player_id === p.id && sameSide.includes(l.slot))
               return (
                 <button className="line" key={p.id} onClick={() => assign(p.id)}>
                   <Num player={p} />
-                  <span className="grow"><b>{p.name}</b><small>{p.positions.join(', ')}</small></span>
-                  {other && <small className="muted">{other.slot === slot.id ? 'Selected' : `Now ${other.slot}`}</small>}
+                  <span className="grow"><b>{p.name}</b><small>{p.positions.join(', ').replace('BL', 'B')}</small></span>
+                  {other && <small className="muted">{other.slot === slot.id ? 'Selected' : `Now ${SLOTS.find((s) => s.id === other.slot)?.label}`}</small>}
                 </button>
               )
             })}
