@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react'
+import { Sleigh } from './Sleigh'
 
 export type Theme = 'summer' | 'winter'
 
@@ -19,8 +20,9 @@ export const useTheme = () =>
   useSyncExternalStore((l) => { listeners.add(l); return () => listeners.delete(l) }, read)
 
 export function Logo({ width, alt = '' }: { width: number; alt?: string }) {
-  const src = useTheme() === 'winter' ? '/logo-winter.png' : '/logo.png'
-  return <img src={src} alt={alt} width={width} height={Math.round((width * 419) / 720)} />
+  // The winter tiger wears a Santa hat, so its picture is taller.
+  const [src, height] = useTheme() === 'winter' ? ['/logo-winter.png', 553] : ['/logo.png', 419]
+  return <img src={src} alt={alt} width={width} height={Math.round((width * height) / 720)} />
 }
 
 export function Scene() {
@@ -30,6 +32,7 @@ export function Scene() {
       <div className="scene" key={String(winter)} aria-hidden="true">
         <i className="sun" /><i className="sea" /><i className="palm left" /><i className="palm right" />
       </div>
+      {winter && <Sleigh />}
       {winter && <div className="snow" aria-hidden="true">{Array.from({ length: 18 }, (_, i) => <i key={i} />)}</div>}
     </>
   )
