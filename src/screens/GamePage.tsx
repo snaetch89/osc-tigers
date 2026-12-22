@@ -145,7 +145,7 @@ function Tracker({ event, game, present, stats }: {
 
   return (
     <section className="panel glass tracker">
-      <h2>Track stats</h2>
+      <h2>{game.is_final ? 'Edit stats' : 'Track stats'}</h2>
       {UNITS.map((u) => {
         const group = present.filter((p) => unitOf(p) === u.id)
         return group.length > 0 && (

@@ -93,7 +93,7 @@ function Attendance({ event }: { event: TeamEvent }) {
 
   return (
     <>
-      <div className="summary">
+      <div className="summary glass">
         <p><b className="big">{present.length}</b> of {listed.length > present.length ? listed.length : Math.max(roster.length, present.length)} players present</p>
         {canEdit && missing.length > 0 && (
           <button className="btn small" onClick={() => void save(
@@ -171,7 +171,7 @@ function Lineup({ event, toAttendance }: { event: TeamEvent; toAttendance: () =>
     <>
       <div className="fields">
         {(['offense', 'defense'] as const).map((side) => (
-          <section key={side}>
+          <section className="panel glass" key={side}>
             <h2>{side === 'offense' ? 'Offense' : 'Defense'}</h2>
             <div className="field-view" data-side={side}>
               {SLOTS.filter((s) => s.side === side).map((s) => {
@@ -220,7 +220,7 @@ function Games({ event }: { event: TeamEvent }) {
   const record = recordOf(event.games)
   return (
     <>
-      <div className="summary">
+      <div className="summary glass">
         <p><b className="big">{recordText(record)}</b> on this game day</p>
         {canEdit && <button className="btn primary" onClick={() => setAdding(true)}><Icon name="plus" size={18} />Add game</button>}
       </div>

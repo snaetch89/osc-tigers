@@ -91,6 +91,8 @@ export interface TeamEvent {
   games: Game[]
 }
 
+export interface TeamLink { id: string; title: string; url: string }
+
 export function unitOf(p: Pick<Player, 'positions'>): Unit {
   const sides = new Set(p.positions.map((x) => POSITIONS[x].side))
   return sides.size > 1 ? 'all-purpose' : sides.has('defense') ? 'defense' : 'offense'
@@ -241,6 +243,19 @@ export const practiceTitle = (date: string) => `Practice-${date.split('-').rever
  * the name of the place along with it. Null if there is no https link.
  */
 export const linkIn = (text: string) => text.match(/https:\/\/[^\s"<>]+/)?.[0] ?? null
+
+/** A typed web address as a full URL, with https:// added if missing. Null if it is none. */
+export function toUrl(text: string): string | null {
+  const t = text.trim()
+  if (!t || /\s/.test(t)) return null
+  try {
+    const url = new URL(/^[a-z][a-z\d+.-]*:/i.test(t) && !/^[^/]*:\d/.test(t) ? t : `https://${t}`)
+    return /^https?:$/.test(url.protocol) && url.hostname.includes('.') ? url.href : null
+  } catch {
+    return null
+  }
+}
+export const hostOf = (url: string) => new URL(url).hostname.replace(/^www\./, '')
 
 /** Today in the visitor's time zone as YYYY-MM-DD. */
 export const today = () => new Date().toLocaleDateString('sv-SE')

@@ -8,6 +8,8 @@ Oberfläche auf Englisch, optimiert fürs Handy (lässt sich zum Startbildschirm
 - **Ansehen:** Jeder mit dem Link, ohne Anmeldung.
 - **Bearbeiten:** Fünfmal schnell auf das Logo oben links tippen oder `/#/coach` öffnen, dann das Passwort eingeben. Die Anmeldung gilt auf dem Gerät 30 Tage.
 
+Im Edit Mode schaltet der Knopf neben „Exit edit mode“ für alle zwischen Summer Mode und Winter Mode um.
+
 Das Passwort wird in der Datenbank geprüft und liegt dort nur als Hash. Es steht weder in diesem Repository noch im Browser-Code. Ohne gültige Anmeldung lehnt die Datenbank jeden Schreibzugriff ab.
 
 ### Passwort ändern

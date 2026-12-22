@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { emptyLine, groupRate, linkIn, nextEvent, playsOn, pointsOf, practiceTitle, topRanks, rateOf, recordOf, recordText, sumStats, unitOf, weeksAbsent } from './model'
+import { emptyLine, groupRate, linkIn, nextEvent, playsOn, pointsOf, practiceTitle, topRanks, rateOf, recordOf, toUrl, hostOf, recordText, sumStats, unitOf, weeksAbsent } from './model'
 import type { Game, Player, TeamEvent } from './model'
 
 const LATER = '2027-12-31'
@@ -102,4 +102,12 @@ test('an upcoming event with attendance is still next, and does not count yet', 
   expect(nextEvent(events, '2027-01-11')).toBeUndefined()
   expect(rateOf(player(), events, 'practice', '2027-01-05')).toEqual({ attended: 1, total: 1, pct: 100 })
   expect(rateOf(player(), events, 'practice', '2027-01-10').pct).toBe(50)
+})
+
+test('typed web addresses', () => {
+  expect(toUrl('www.5erdffl.de/liga')).toBe('https://www.5erdffl.de/liga')
+  expect(toUrl(' http://example.com ')).toBe('http://example.com/')
+  expect(toUrl('example.com:8080/x')).toBe('https://example.com:8080/x')
+  for (const bad of ['', 'liga', 'liga page', 'javascript:alert(1)', 'mailto:a@b.de', 'https://']) expect(toUrl(bad)).toBeNull()
+  expect(hostOf('https://www.example.com/a')).toBe('example.com')
 })

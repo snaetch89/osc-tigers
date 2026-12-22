@@ -1,13 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
-import { login, logout } from './db'
+import { db, login, logout, mustChange } from './db'
 import { EventPage } from './screens/EventPage'
 import { Events } from './screens/Events'
 import { GamePage } from './screens/GamePage'
 import { Home } from './screens/Home'
+import { Links } from './screens/Links'
 import { PlayerPage, Roster } from './screens/Roster'
 import { Seasons } from './screens/Seasons'
 import { Stats } from './screens/Stats'
 import { useStore } from './store'
+import { Logo } from './theme'
 import { Empty, Field, FormSheet, go, Icon, useRoute } from './ui'
 import type { IconName } from './ui'
 import { VictoryWatch } from './Victory'
@@ -17,6 +19,7 @@ const TABS: { path: string; label: string; icon: IconName }[] = [
   { path: 'events', label: 'Events', icon: 'events' },
   { path: 'stats', label: 'Stats', icon: 'stats' },
   { path: 'roster', label: 'Roster', icon: 'roster' },
+  { path: 'links', label: 'Links', icon: 'link' },
   { path: 'seasons', label: 'Seasons', icon: 'seasons' },
 ]
 
@@ -28,13 +31,15 @@ function Screen({ route }: { route: string[] }) {
   if (page === 'stats') return <Stats />
   if (page === 'roster' && id) return <PlayerPage id={id} />
   if (page === 'roster') return <Roster />
+  if (page === 'links') return <Links />
   if (page === 'seasons') return <Seasons />
   if (page === '' || page === 'coach') return <Home />
   return <Empty title="Page not found"><a className="btn" href="#/">Go to Home</a></Empty>
 }
 
 export function App() {
-  const { season, archived, editor, setEditor, viewSeason, toast } = useStore()
+  const { season, archived, editor, setEditor, viewSeason, toast, theme, save } = useStore()
+  const other = theme === 'winter' ? 'summer' : 'winter'
   const route = useRoute()
   const [askLogin, setAskLogin] = useState(false)
   const page = route[0] ?? ''
@@ -53,9 +58,9 @@ export function App() {
 
   return (
     <>
-      <header className="topbar">
+      <header className="topbar" data-editor={editor}>
         <a className="brand" href="#/" onClick={tapLogo}>
-          <img src="/logo.png" alt="" width={62} height={36} />
+          <Logo width={62} />
           <span>OSC Flag Tigers</span>
         </a>
         <nav className="tabs glass" aria-label="Main">
@@ -66,9 +71,15 @@ export function App() {
           ))}
         </nav>
         {editor && (
-          <button className="btn small editpill" onClick={async () => { await logout(); setEditor(false); toast('Edit mode is off.') }}>
-            Exit edit mode
-          </button>
+          <div className="editbar">
+            <button className="iconbtn" aria-label={`Switch to ${other} mode`} title={`Switch to ${other} mode`}
+              onClick={() => void save(() => mustChange(db.from('settings').update({ theme: other }).eq('id', true).select('id')), (d) => ({ ...d, theme: other }))}>
+              <Icon name={other === 'winter' ? 'snow' : 'sun'} />
+            </button>
+            <button className="btn small" onClick={async () => { await logout(); setEditor(false); toast('Edit mode is off.') }}>
+              Exit edit mode
+            </button>
+          </div>
         )}
       </header>
       {archived && (

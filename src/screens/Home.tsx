@@ -1,6 +1,7 @@
 import { byNumber, isCounted, nextEvent, pointsOf, rateOf, recordOf, recordText, resultOf, sortGames, STATS, sumStats } from '../model'
 import type { Player, StatKey } from '../model'
 import { useStore } from '../store'
+import { Logo } from '../theme'
 import { DateBlock, Icon, Num, pct, time } from '../ui'
 
 export function Home() {
@@ -30,7 +31,7 @@ export function Home() {
   return (
     <div className="home">
       <section className="hero">
-        <img src="/logo.png" alt="" width={720} height={419} />
+        <Logo width={720} />
         <div>
           <h1>OSC Flag Tigers</h1>
           <div className="glass">

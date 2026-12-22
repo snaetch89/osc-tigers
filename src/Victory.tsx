@@ -1,8 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import type { Game } from './model'
 import { useStore } from './store'
+import { Logo } from './theme'
 
-const COLORS = ['#ff8a1f', '#ffd08c', '#ff6fae', '#5fe3e0', '#fff6ef']
+const COLORS = {
+  summer: ['#ff8a1f', '#ffd08c', '#ff6fae', '#5fe3e0', '#fff6ef'],
+  winter: ['#ffffff', '#bfe6ff', '#5bb8f5', '#d9d0ff', '#e8f6ff'],
+}
 const SHOW_MS = 7000
 
 /**
@@ -40,7 +44,7 @@ function Victory({ game, onClose }: { game: Game; onClose: () => void }) {
       <i className="rays" aria-hidden="true" />
       <canvas ref={canvas} aria-hidden="true" />
       <div className="victory-body">
-        <img src="/logo.png" alt="" width={720} height={419} />
+        <Logo width={720} />
         <h2 id="victory-title">Tigers win</h2>
         <p className="victory-score">{game.our_score}:{game.opp_score}</p>
         <p>vs {game.opponent}</p>
@@ -60,6 +64,7 @@ function confetti(canvas: HTMLCanvasElement) {
   canvas.height = h * ratio
   ctx.scale(ratio, ratio)
 
+  const colors = COLORS[document.documentElement.dataset.theme === 'winter' ? 'winter' : 'summer']
   const rand = (a: number, b: number) => a + Math.random() * (b - a)
   const lift = Math.sqrt(2 * 900 * h) // just enough to reach the top edge
   const pieces = Array.from({ length: 220 }, (_, i) => {
@@ -71,7 +76,7 @@ function confetti(canvas: HTMLCanvasElement) {
       vx: burst ? rand(0.15, 1) * Math.min(w, 900) * (left ? 1 : -1) : rand(-30, 30),
       vy: burst ? -lift * rand(0.55, 1) : rand(90, 190),
       delay: burst ? rand(0.25, 0.6) : 0.9,
-      size: rand(7, 13), spin: rand(-7, 7), turn: rand(0, 6), color: COLORS[i % COLORS.length],
+      size: rand(7, 13), spin: rand(-7, 7), turn: rand(0, 6), color: colors[i % colors.length],
     }
   })
 

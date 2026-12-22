@@ -6,6 +6,14 @@
     <title>OSC Flag Tigers</title>
     <meta name="description" content="Attendance, game days, lineups and season stats of the OSC Flag Tigers." />
     <meta name="theme-color" content="#1b0b3b" />
+    <script>
+      // Before the first paint, so the look does not flip while loading.
+      ;(function () {
+        var theme, month = new Date().getMonth()
+        try { theme = localStorage.getItem('flag-tigers-theme') } catch (e) {}
+        document.documentElement.dataset.theme = theme || (month > 10 || month < 2 ? 'winter' : 'summer')
+      })()
+    </script>
     <link rel="icon" type="image/png" href="/icon-192.png" />
     <link rel="apple-touch-icon" href="/icon-180.png" />
     <link rel="manifest" href="/manifest.webmanifest" />

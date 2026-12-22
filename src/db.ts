@@ -1,5 +1,6 @@
 import { PostgrestClient } from '@supabase/postgrest-js'
-import type { Player, Season, TeamEvent } from './model'
+import type { Player, Season, TeamEvent, TeamLink } from './model'
+import type { Theme } from './theme'
 
 // Both values are public by design. What visitors may do is decided by the
 // row level security rules in supabase/migrations.
@@ -77,3 +78,7 @@ export const loadEvents = async (seasonId: string) =>
       .order('event_date')
       .order('start_time'),
   )) as unknown as TeamEvent[]
+
+export const loadLinks = async () => (await must(db.from('links').select('id, title, url').order('created_at'))) as TeamLink[]
+
+export const loadTheme = async () => ((await must(db.from('settings').select('theme').single())) as { theme: Theme }).theme

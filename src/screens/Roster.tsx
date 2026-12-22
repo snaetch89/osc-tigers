@@ -39,7 +39,7 @@ export function Roster() {
           )
         })}
       </div>
-      {roster.length > 0 && <p className="muted note">The percentage is practice attendance this season.</p>}
+      {roster.length > 0 && <p className="muted note glass">The percentage is practice attendance this season.</p>}
       {canEdit && former.length > 0 && (
         <section className="panel glass">
           <h2>Former players</h2>

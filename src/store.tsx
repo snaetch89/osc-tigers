@@ -1,9 +1,11 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
-import { checkLogin, DbError, loadEvents, loadPlayers, loadSeasons } from './db'
-import type { Player, Season, TeamEvent } from './model'
+import { checkLogin, DbError, loadEvents, loadLinks, loadPlayers, loadSeasons, loadTheme } from './db'
+import type { Player, Season, TeamEvent, TeamLink } from './model'
+import { applyTheme, Logo } from './theme'
+import type { Theme } from './theme'
 
-interface Data { seasons: Season[]; season: Season; players: Player[]; events: TeamEvent[] }
+interface Data { seasons: Season[]; season: Season; players: Player[]; events: TeamEvent[]; links: TeamLink[]; theme: Theme }
 type Change = (d: Data) => Data
 
 interface Store extends Data {
@@ -48,13 +50,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const reload = useCallback(async () => {
     const v = ++version.current
-    const [seasons, players] = await Promise.all([loadSeasons(), loadPlayers()])
+    const [seasons, players, links, theme] = await Promise.all([loadSeasons(), loadPlayers(), loadLinks(), loadTheme()])
     const season =
       seasons.find((s) => s.id === viewed.current) ?? seasons.find((s) => !s.closed_at) ?? seasons[0]
     const events = await loadEvents(season.id)
     // Something was changed or loaded in the meantime: this answer is outdated.
     if (v !== version.current || pending.current) return
-    confirmed.current = { seasons, season, players, events }
+    confirmed.current = { seasons, season, players, events, links, theme }
     setData(confirmed.current)
     setFailed(false)
   }, [])
@@ -72,6 +74,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       document.removeEventListener('visibilitychange', refresh)
     }
   }, [reload])
+
+  const theme = data?.theme
+  useEffect(() => { if (theme) applyTheme(theme) }, [theme])
 
   const viewSeason = useCallback(
     async (id: string | null) => {
@@ -135,7 +140,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   if (!value)
     return (
       <div className="boot">
-        <img src="/logo.png" alt="OSC Flag Tigers" width={220} height={128} />
+        <Logo alt="OSC Flag Tigers" width={220} />
         {failed && (
           <>
             <p>The team data could not be loaded.</p>
